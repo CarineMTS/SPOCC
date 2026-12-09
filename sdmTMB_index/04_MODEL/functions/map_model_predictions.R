@@ -63,13 +63,12 @@ map_coords_by_region <- lapply(grid_by_region, function(g) {
 
 # Plot annual biomass predictions on a regular UTM grid,
 # with land polygons overlaid and a logarithmic colour scale.
-plot_pred_map <- function(data, land_obj, response,subtitle){
+plot_pred_map <- function(data, land_obj, response, subtitle){
   # Set legend title according to the response variable
-  legend_title <- ifelse(response=="totalWeightKg","Biomass (kg)","Density of \nbiomass \n(kg/km²)")
-  
-  ggplot2::ggplot(data,aes(X_map_m,Y_map_m,fill=est)) +
+
+  ggplot2::ggplot(data,aes(X_map_m, Y_map_m, fill=est)) +
     ggplot2::geom_raster() +
-    ggplot2::geom_sf(data=land_obj$land,fill="grey80",color="grey80",inherit.aes=FALSE) +
+    ggplot2::geom_sf(data=land_obj$land,fill="grey80", color="grey80", inherit.aes=FALSE) +
     # Keep the native UTM CRS to avoid raster grid distortion
     ggplot2::coord_sf(crs = utm_crs_used, 
                       xlim = land_obj$xlim,
@@ -91,7 +90,7 @@ plot_pred_map <- function(data, land_obj, response,subtitle){
                    panel.border = element_rect(color="white", fill=NA, linewidth=2),
                    strip.background=element_rect(fill = "grey40", color = "white"),
                    strip.text=element_text(color = "white", face = "bold")) +
-    ggplot2::labs(x = NULL, y = NULL, subtitle = subtitle, fill = legend_title)
+    ggplot2::labs(x = NULL, y = NULL, subtitle = subtitle, fill = "Density of \nbiomass \n(kg/km²)")
 }
 
 
@@ -113,27 +112,33 @@ for(region in names(model_predictions_by_region)){
   for (mesh_name in names(model_predictions_by_region[[region]])) {
     prediction_maps[[region]][[mesh_name]] <- list()
     
-    for(model_name in names(model_predictions_by_region[[region]][[mesh_name]][["totalWeightKg"]])){
-      # Extract model predictions
-      predictions <- as.data.frame(
-        model_predictions_by_region[[region]][[mesh_name]][["totalWeightKg"]][[model_name]]$predictions)
+    # Loop over response variables
+    for (response_name in names(model_predictions_by_region[[region]][[mesh_name]])) {
       
-      # Restore regular UTM grid coordinates using cell_id and year
-      # Remove existing columns first to avoid duplicate column names
-      predictions <- predictions %>%
-        dplyr::select(-dplyr::any_of(c("X_map_m", "Y_map_m"))) %>%
-        dplyr::left_join(map_coords, by = c("cell_id", "year"))
+      prediction_maps[[region]][[mesh_name]][[response_name]] <- list()
       
-      # Generate and store the prediction map
-      prediction_maps[[region]][[mesh_name]][[model_name]] <-
-        plot_pred_map(data = predictions,
-                      land_obj = land_obj,
-                      response = "totalWeightKg",
-                      subtitle = paste(region, mesh_name, "totalWeightKg", model_name, sep = " - "))
+      # Loop over model families
+      for (model_name in names(model_predictions_by_region[[region]][[mesh_name]][[response_name]])) {
+        
+        # Extract model predictions
+        predictions <- as.data.frame(
+          model_predictions_by_region[[region]][[mesh_name]][[response_name]][[model_name]]$predictions)
+        
+        # Restore regular UTM grid coordinates using cell_id and year
+        # Remove existing columns first to avoid duplicate column names
+        predictions <- predictions %>%
+          dplyr::select(-dplyr::any_of(c("X_map_m", "Y_map_m"))) %>%
+          dplyr::left_join(map_coords, by = c("cell_id", "year"))
+        
+        # Generate and store the prediction map
+        prediction_maps[[region]][[mesh_name]][[response_name]][[model_name]] <-
+          plot_pred_map(data = predictions,
+                        land_obj = land_obj,
+                        subtitle = paste(region, mesh_name, response_name, model_name, sep = " - "))
+      }
     }
   }
 }
-
 
 # ------------------------------------------------------------------------------ #
 #### 5. SAVE PREDICTION MAPS ####

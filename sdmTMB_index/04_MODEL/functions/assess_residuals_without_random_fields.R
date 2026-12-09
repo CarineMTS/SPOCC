@@ -62,7 +62,7 @@ residuals_withoutRF <- function(region_name) {
     ggplot2::geom_point(color = "grey", size = 2.5, shape = 21) +
     ggplot2::scale_fill_gradient2(low = "red", high = "blue") +
     ggplot2::facet_wrap(~year) +
-    ggplot2::labs(x = "", y = "", fill = "Quantiles\nrésiduals",
+    ggplot2::labs(x = "", y = "", fill = "Quantiles\nresiduals",
                   title = bquote(italic(.(sp_scientific)) ~ " - " ~ .(region_name))) +
     ggplot2::theme_bw() +
     ggplot2::theme(panel.grid = ggplot2::element_blank(), 

@@ -63,8 +63,7 @@ predict_all_converged_models <- function(region_name) {
         predictions <- predict(fitted_model, 
                                newdata = grid_region, 
                                type = "response", 
-                               model = NA,
-                               offset = offset_pred)
+                               model = NA)
         
         # Retrieve the TMB prediction object for index calculation
         predictions_index <- predict(fitted_model,

@@ -72,7 +72,7 @@ west_params <- list(cutoff_values = c(3, 5, 7, 10, 15),
 
 # Define mesh parameters for the Eastern English Channel
 east_params <- list(cutoff_values = c(5, 7, 10, 15),
-                    max_edge_in = c(125, 35, 50, 75),
+                    max_edge_in = c(25, 35, 50, 75),
                     max_edge_out = rep(100, 4))
 
 # Generate all mesh configurations for the selected regions
